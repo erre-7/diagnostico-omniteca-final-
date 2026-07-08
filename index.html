@@ -1,0 +1,1375 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diagnóstico 3.0 — Omniteca × Cloud Humans</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --brand:#E87722; --brand-dark:#7F4112; --brand-light:#FCEEE4; --brand-mid:#F1AD7A;
+  --ch-orange:#FF8C42; --ch-orange-light:#FFF5EE;
+  --green:#10B981; --green-light:#ECFDF5;
+  --amber:#F59E0B; --amber-light:#FFFBEB;
+  --blue:#3B82F6; --blue-light:#EFF6FF;
+  --purple:#8B5CF6; --purple-light:#F3EEFE;
+  --slate:#64748B; --slate-light:#F1F5F9;
+  --red:#EF4444; --red-light:#FEF2F2;
+  --dark:#111827; --gray:#6B7280;
+  --gray-light:#F8FAF9; --gray-border:#E5E9E2;
+  --white:#FFFFFF; --text:#111827;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'DM Sans',-apple-system,sans-serif; background:var(--gray-light); color:var(--text); min-height:100vh; }
+.site-header { background:var(--white); border-bottom:1px solid var(--gray-border); padding:0 2rem; display:flex; align-items:center; justify-content:space-between; height:60px; position:sticky; top:0; z-index:100; }
+.logos { display:flex; align-items:center; gap:1.25rem; }
+.logo-client { display:flex; align-items:center; gap:0.5rem; }
+.logo-client .name { font-size:1.5rem; font-weight:700; color:var(--brand); letter-spacing:-0.04em; text-transform:lowercase; }
+.logo-client img { height:36px; width:auto; max-width:160px; object-fit:contain; }
+.logo-sep { width:1px; height:24px; background:var(--gray-border); }
+.logo-ch img { height:30px; width:auto; display:block; }
+.header-badge { background:var(--brand-light); color:var(--brand-dark); font-size:0.75rem; font-weight:600; padding:0.3rem 0.75rem; border-radius:20px; }
+.nav-tabs { background:var(--white); border-bottom:1px solid var(--gray-border); display:flex; padding:0 2rem; overflow-x:auto; position:sticky; top:60px; z-index:90; }
+.nav-tab { padding:0.875rem 1.1rem; font-size:0.85rem; font-weight:500; color:var(--gray); cursor:pointer; border-bottom:2px solid transparent; white-space:nowrap; transition:all 0.2s; background:none; border:none; font-family:inherit; }
+.nav-tab:hover { color:var(--brand); }
+.nav-tab.active { color:var(--brand); border-bottom-color:var(--brand); font-weight:600; }
+.main { max-width:1140px; margin:0 auto; padding:2.5rem 2rem; }
+.tab-content { display:none; }
+.tab-content.active { display:block; }
+.section-header { margin-bottom:1.75rem; }
+.section-title { font-size:1.5rem; font-weight:700; letter-spacing:-0.02em; }
+.section-subtitle { font-size:0.875rem; color:var(--gray); margin-top:0.35rem; }
+.section-rule { width:32px; height:3px; background:var(--brand); border-radius:2px; margin-top:0.6rem; }
+
+/* ---- HERO ---- */
+.hero-grid { display:grid; grid-template-columns:1.6fr 1fr 1fr 1fr; gap:1rem; margin-bottom:1.25rem; }
+.hero-card { background:var(--white); border:1px solid var(--gray-border); border-radius:14px; padding:1.4rem; position:relative; overflow:hidden; }
+.hero-card.featured { background:linear-gradient(135deg, var(--brand-dark) 0%, var(--brand) 100%); border-color:transparent; }
+.hero-card .label { font-size:0.72rem; font-weight:600; text-transform:uppercase; letter-spacing:0.06em; color:var(--gray); margin-bottom:0.5rem; }
+.hero-card.featured .label { color:rgba(255,255,255,0.9); }
+.hero-card .value { font-size:1.9rem; font-weight:700; letter-spacing:-0.03em; line-height:1.05; transition:transform 0.18s; }
+.hero-card.featured .value { color:white; font-size:2.3rem; }
+.hero-card .sub { font-size:0.74rem; color:var(--gray); margin-top:0.45rem; line-height:1.4; }
+.hero-card.featured .sub { color:rgba(255,255,255,0.9); }
+.accent-bar { position:absolute; bottom:0; left:0; height:3px; width:100%; background:var(--brand); }
+.hero-card.featured .accent-bar { background:rgba(255,255,255,0.35); }
+.gap-pill { display:inline-block; margin-top:0.5rem; font-size:0.7rem; font-weight:700; padding:0.18rem 0.5rem; border-radius:20px; background:rgba(255,255,255,0.18); color:white; }
+
+.state-row { display:flex; align-items:center; gap:0.5rem; margin-bottom:1.25rem; flex-wrap:wrap; }
+.state-row .lbl { font-size:0.8rem; font-weight:600; color:var(--gray); }
+.state-btn { padding:0.4rem 0.95rem; border-radius:20px; font-size:0.8rem; font-weight:600; cursor:pointer; border:1.5px solid var(--gray-border); background:white; color:var(--gray); transition:all 0.15s; font-family:inherit; }
+.state-btn:hover { border-color:var(--brand); color:var(--brand); }
+.state-btn.active { background:var(--brand); border-color:var(--brand); color:white; }
+.state-hint { font-size:0.72rem; color:var(--gray); margin-left:0.25rem; }
+
+.vg-toggle { display:inline-flex; background:var(--white); border:1px solid var(--gray-border); border-radius:10px; padding:3px; margin-bottom:1.25rem; }
+.vg-toggle button { padding:0.45rem 1rem; font-size:0.8rem; font-weight:600; border:none; background:transparent; color:var(--gray); border-radius:8px; cursor:pointer; font-family:inherit; }
+.vg-toggle button.active { background:var(--brand); color:white; }
+.flow-wrap { background:var(--white); border:1px solid var(--gray-border); border-radius:14px; padding:1.5rem 1.75rem; }
+.flow-svg { width:100%; height:auto; display:block; }
+.flow-svg text { font-family:'DM Sans',sans-serif; }
+.flow-legend { display:flex; gap:1.25rem; flex-wrap:wrap; font-size:0.74rem; color:var(--gray); margin-top:0.5rem; justify-content:center; }
+.flow-legend span { display:inline-flex; align-items:center; gap:0.35rem; }
+.flow-caption { font-size:0.8rem; color:var(--gray); line-height:1.55; margin-top:1rem; border-top:1px solid var(--gray-border); padding-top:1rem; }
+
+.brand-info-box { background:var(--brand-light); border-left:3px solid var(--brand); border-radius:0 10px 10px 0; padding:1rem 1.25rem; margin-bottom:1.5rem; font-size:0.85rem; color:var(--brand-dark); display:flex; align-items:flex-start; gap:0.85rem; line-height:1.55; }
+.breakdown-wrap { background:white; border-radius:14px; border:1px solid var(--gray-border); padding:1.25rem 1.5rem 1rem; margin-top:0.1rem; }
+.breakdown-title { font-size:0.72rem; font-weight:700; color:var(--gray); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:1rem; }
+.bd-row { display:grid; grid-template-columns:1fr 28px 110px 24px 130px; align-items:center; gap:0.5rem; padding:0.6rem 0; border-bottom:1px solid var(--gray-border); }
+.bd-row:last-child { border-bottom:none; }
+.bd-row-name { font-size:0.82rem; font-weight:600; color:var(--text); line-height:1.2; }
+.bd-row-share { font-size:0.68rem; color:var(--gray); margin-top:0.15rem; }
+.bd-op { font-size:1rem; color:#cbd5e1; font-weight:400; text-align:center; }
+.bd-ret { text-align:center; }
+.bd-ret-pct { font-size:1.15rem; font-weight:800; line-height:1; transition:all 0.3s; }
+.bd-ret-label { font-size:0.62rem; color:var(--gray); margin-top:0.1rem; line-height:1.3; }
+.bd-contrib { display:flex; align-items:center; gap:0.45rem; }
+.bd-mini-bar-wrap { flex:1; height:8px; background:#f1f5f9; border-radius:4px; overflow:hidden; }
+.bd-mini-bar { height:100%; border-radius:4px; transition:width 0.45s cubic-bezier(0.4,0,0.2,1); }
+.bd-contrib-pp { font-size:0.78rem; font-weight:700; min-width:28px; text-align:right; transition:all 0.3s; }
+.bd-total-row { display:grid; grid-template-columns:1fr 28px 110px 24px 130px; align-items:center; gap:0.5rem; margin-top:0.75rem; padding:0.6rem 0.85rem; background:#f0f5ff; border-radius:10px; }
+.bd-total-label { font-size:0.82rem; font-weight:700; color:var(--brand); }
+.bd-total-pct { font-size:1.05rem; font-weight:800; color:var(--brand); text-align:right; min-width:28px; }
+
+.info-box { background:var(--green-light); border-left:3px solid var(--green); border-radius:0 10px 10px 0; padding:1rem 1.25rem; margin-top:1.5rem; font-size:0.875rem; line-height:1.55; }
+.info-box strong { color:var(--green); }
+.note-box { background:var(--amber-light); border-left:3px solid var(--amber); border-radius:0 10px 10px 0; padding:0.85rem 1.25rem; margin-top:1rem; font-size:0.8rem; line-height:1.5; color:#92660C; }
+
+.class-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:1rem; margin-bottom:0.5rem; }
+.class-card { background:var(--white); border:1px solid var(--gray-border); border-radius:12px; padding:1.1rem 1.25rem; border-top:3px solid var(--brand); }
+.class-card .cname { font-weight:700; font-size:0.95rem; margin-bottom:0.15rem; }
+.class-card .cnum { font-size:1.5rem; font-weight:700; letter-spacing:-0.02em; }
+.class-card .cret { font-size:0.72rem; color:var(--gray); margin-top:0.35rem; line-height:1.4; }
+
+/* ---- COMPOSIÇÃO (accordion) ---- */
+.comp-section { background:var(--white); border:1px solid var(--gray-border); border-radius:14px; padding:0.5rem 1.75rem; }
+.comp-row { border-bottom:1px dashed var(--gray-border); }
+.comp-row:last-child { border-bottom:none; }
+.comp-parent { border:1px solid var(--gray-border); border-radius:12px; margin:0.75rem 0; padding:0 1rem; background:linear-gradient(180deg,var(--slate-light) 0%,transparent 14%); }
+.comp-parent-head { display:flex; align-items:flex-start; gap:1rem; padding:0.9rem 0.1rem 0.7rem; border-bottom:1px solid var(--gray-border); }
+.comp-parent-head .comp-bar-label { width:309px; }
+.comp-parent-head .name { font-size:0.92rem; font-weight:700; }
+.comp-parent .comp-row { padding-left:1.4rem; }
+.comp-row.comp-child .name { font-weight:500; color:var(--gray); }
+.comp-row.comp-child .comp-head:hover .name { color:var(--brand); }
+.comp-head { display:flex; align-items:flex-start; gap:1rem; padding:1rem 0; cursor:pointer; }
+.comp-head:hover .name { color:var(--brand); }
+.comp-caret { flex-shrink:0; width:18px; color:var(--gray); transition:transform 0.2s; padding-top:0.15rem; font-size:0.8rem; }
+.comp-row.open .comp-caret { transform:rotate(90deg); }
+.comp-bar-label { width:290px; flex-shrink:0; }
+.comp-bar-label .name { font-size:0.88rem; font-weight:600; display:block; margin-bottom:0.2rem; }
+.comp-bar-label .desc { font-size:0.72rem; color:var(--gray); line-height:1.45; display:block; overflow:hidden; text-overflow:ellipsis; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+.comp-right { flex:1; }
+.comp-meta-row { display:flex; align-items:center; gap:0.6rem; margin-bottom:0.5rem; flex-wrap:wrap; }
+.bar-track { flex:1; min-width:110px; height:24px; background:var(--gray-light); border-radius:6px; overflow:hidden; }
+.bar-fill { height:100%; border-radius:6px; display:flex; align-items:center; padding-left:0.6rem; }
+.bar-fill span { font-size:0.7rem; font-weight:600; color:white; white-space:nowrap; }
+.bar-pct { font-size:0.85rem; font-weight:700; width:44px; text-align:right; }
+.class-badge { font-size:0.68rem; font-weight:700; padding:0.18rem 0.5rem; border-radius:5px; white-space:nowrap; }
+.class-badge.conteudo { background:var(--green-light); color:var(--green); }
+.class-badge.edicao { background:var(--ch-orange-light); color:var(--ch-orange); }
+.class-badge.visualizacao { background:var(--blue-light); color:var(--blue); }
+.class-badge.n3 { background:var(--purple-light); color:var(--purple); }
+.class-badge.ruido { background:#F1F1F1; color:var(--gray); }
+.class-badge.misto { background:var(--slate-light); color:var(--slate); }
+.ret-pair { display:flex; gap:0.5rem; flex-wrap:wrap; }
+.ret-stat { font-size:0.7rem; color:var(--gray); background:var(--gray-light); border:1px solid var(--gray-border); border-radius:6px; padding:0.15rem 0.5rem; }
+.ret-stat b { font-family:'DM Mono',monospace; color:var(--text); font-weight:700; }
+.ret-stat.alvo b { color:var(--green); }
+.tag-state { font-size:0.66rem; font-weight:700; padding:0.14rem 0.45rem; border-radius:20px; }
+.tag-state.dia1 { background:var(--gray-light); color:var(--gray); border:1px solid var(--gray-border); }
+.tag-state.construcao { background:var(--amber-light); color:var(--amber); }
+.tag-state.alvo { background:var(--green-light); color:var(--green); }
+.frac-line { font-size:0.72rem; color:var(--slate); margin-top:0.15rem; }
+.frac-line b { font-weight:700; }
+
+.comp-detail { display:none; padding:0 0 1.25rem 2.1rem; }
+.comp-row.open .comp-detail { display:block; }
+.detail-grid { display:grid; grid-template-columns:1.2fr 1fr; gap:1.25rem; }
+.detail-block h5 { font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--gray); margin-bottom:0.5rem; }
+.detail-block p { font-size:0.8rem; line-height:1.55; color:var(--text); margin-bottom:0.85rem; }
+.score-chips { display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.85rem; }
+.score-chip { font-size:0.7rem; background:var(--gray-light); border:1px solid var(--gray-border); border-radius:6px; padding:0.2rem 0.55rem; }
+.score-chip b { font-family:'DM Mono',monospace; }
+.integ-need { display:flex; gap:0.35rem; flex-wrap:wrap; margin-top:0.3rem; }
+.integ-chip { font-family:'DM Mono',monospace; font-size:0.66rem; padding:0.12rem 0.45rem; border-radius:4px; border:1px solid var(--gray-border); background:var(--gray-light); color:var(--gray); }
+.integ-chip.live { background:var(--green-light); color:var(--green); border-color:var(--green); }
+.integ-chip.build { background:var(--amber-light); color:var(--amber); border-color:var(--amber); }
+.api-req-row { margin-top:0.3rem; display:flex; flex-wrap:wrap; gap:0.35rem; }
+.api-req-badge { font-size:0.68rem; background:#EFF6FF; border:1px solid #BFDBFE; color:#1D4ED8; border-radius:6px; padding:0.15rem 0.5rem; font-weight:600; }
+.sample-card { background:var(--gray-light); border-radius:10px; padding:0.85rem 1rem; margin-bottom:0.6rem; }
+.msg-bubble { font-size:0.78rem; line-height:1.5; padding:0.5rem 0.75rem; border-radius:10px 10px 10px 3px; background:var(--white); border:1px solid var(--gray-border); display:inline-block; max-width:100%; }
+.msg-bubble.agent { background:var(--brand-light); color:var(--brand-dark); border:none; border-radius:10px 10px 3px 10px; margin-top:0.35rem; }
+
+/* ---- MAPA DE INTEGRAÇÕES ---- */
+.map-progress { height:7px; background:rgba(255,255,255,0.25); border-radius:6px; margin-top:0.75rem; overflow:hidden; position:relative; }
+.map-progress .dia1mark { position:absolute; top:-3px; bottom:-3px; width:2px; background:rgba(255,255,255,0.7); }
+.map-progress .fill { height:100%; background:white; border-radius:6px; transition:width 0.25s ease; }
+
+.map-viewtoggle { display:inline-flex; background:var(--white); border:1px solid var(--gray-border); border-radius:10px; padding:3px; margin-bottom:1rem; }
+.map-viewtoggle button { padding:0.45rem 1rem; font-size:0.8rem; font-weight:600; border:none; background:transparent; color:var(--gray); border-radius:8px; cursor:pointer; font-family:inherit; }
+.map-viewtoggle button.active { background:var(--brand); color:white; }
+
+/* grafo */
+.graph-wrap { background:var(--white); border:1px solid var(--gray-border); border-radius:14px; padding:1.25rem; margin-bottom:1.25rem; overflow-x:auto; }
+.graph-legend { display:flex; gap:1.25rem; flex-wrap:wrap; font-size:0.72rem; color:var(--gray); margin-bottom:0.75rem; }
+.graph-legend span { display:inline-flex; align-items:center; gap:0.35rem; }
+.lg-dot { width:11px; height:11px; border-radius:50%; display:inline-block; }
+.graph-svg { width:100%; height:auto; display:block; }
+.graph-svg text { font-family:'DM Sans',sans-serif; }
+.gedge { stroke:#CBD5E1; stroke-width:1.5; fill:none; transition:opacity 0.15s, stroke 0.15s; }
+.gedge.live { stroke:var(--green); stroke-width:2.5; }
+.graph-svg.hl .gedge { opacity:0.1; }
+.graph-svg.hl .gedge.on { opacity:1; }
+.gnode { cursor:pointer; }
+.gnode rect, .gnode circle { transition:all 0.15s; }
+.gnode text { font-size:12px; fill:var(--text); }
+.gnode .sub { font-size:9px; fill:var(--gray); }
+.gth rect { fill:var(--white); stroke-width:2; }
+.gth.promoted rect { stroke:var(--green); fill:var(--green-light); }
+.gin circle { fill:var(--white); stroke-width:2; }
+.gin.s1 circle { fill:var(--amber-light); stroke:var(--amber); }
+.gin.s2 circle { fill:var(--green); stroke:var(--green); }
+.gin.s2 text.opi { fill:white; }
+.graph-hint { font-size:0.74rem; color:var(--gray); margin-top:0.5rem; text-align:center; }
+
+.map-bulk { display:flex; gap:0.5rem; margin-bottom:1rem; flex-wrap:wrap; align-items:center; }
+.map-bulk .lbl { font-size:0.78rem; font-weight:600; color:var(--gray); margin-right:0.25rem; }
+.integ-card { background:var(--white); border:1px solid var(--gray-border); border-radius:12px; padding:1.1rem 1.25rem; margin-bottom:0.85rem; }
+.integ-card.bloqueante { border-left:3px solid var(--amber); }
+.integ-head { display:flex; align-items:flex-start; justify-content:space-between; gap:1rem; flex-wrap:wrap; }
+.integ-title { font-size:0.95rem; font-weight:700; }
+.integ-sub { font-size:0.74rem; color:var(--gray); margin-top:0.15rem; }
+.op-badge { font-size:0.64rem; font-weight:700; padding:0.12rem 0.45rem; border-radius:4px; text-transform:uppercase; letter-spacing:0.03em; }
+.op-badge.read { background:var(--blue-light); color:var(--blue); }
+.op-badge.write { background:var(--ch-orange-light); color:var(--ch-orange); }
+.crit-badge { font-size:0.64rem; font-weight:700; padding:0.12rem 0.45rem; border-radius:20px; }
+.crit-badge.bloqueante { background:var(--amber-light); color:var(--amber); }
+.crit-badge.incremental { background:var(--gray-light); color:var(--gray); }
+.integ-meta { display:flex; gap:1.25rem; margin-top:0.75rem; flex-wrap:wrap; font-size:0.74rem; color:var(--gray); }
+.integ-meta b { color:var(--text); font-weight:700; }
+.integ-tags { margin-top:0.6rem; font-size:0.72rem; color:var(--gray); line-height:1.5; }
+.integ-tags .t { display:inline-block; background:var(--gray-light); border:1px solid var(--gray-border); border-radius:4px; padding:0.08rem 0.4rem; margin:0.1rem 0.15rem 0 0; }
+.integ-evid { margin-top:0.6rem; font-size:0.72rem; color:var(--gray); font-style:italic; line-height:1.5; border-left:2px solid var(--gray-border); padding-left:0.65rem; }
+.tri-state { display:inline-flex; border:1px solid var(--gray-border); border-radius:9px; overflow:hidden; margin-top:0.85rem; }
+.tri-state button { padding:0.35rem 0.7rem; font-size:0.72rem; font-weight:600; border:none; background:white; color:var(--gray); cursor:pointer; font-family:inherit; border-right:1px solid var(--gray-border); }
+.tri-state button:last-child { border-right:none; }
+.tri-state button.on0 { background:var(--gray); color:white; }
+.tri-state button.on1 { background:var(--amber); color:white; }
+.tri-state button.on2 { background:var(--green); color:white; }
+
+/* ---- IMPACTO ---- */
+.mode-toggle { display:inline-flex; background:var(--white); border:1px solid var(--gray-border); border-radius:10px; padding:3px; margin-bottom:1.25rem; }
+.mode-toggle button { padding:0.45rem 1rem; font-size:0.8rem; font-weight:600; border:none; background:transparent; color:var(--gray); border-radius:8px; cursor:pointer; font-family:inherit; }
+.mode-toggle button.active { background:var(--brand); color:white; }
+.impact-banner { background:var(--brand-light); border-radius:12px; padding:0.85rem 1.25rem; margin-bottom:1.25rem; font-size:0.82rem; color:var(--brand-dark); }
+.impact-banner b { font-weight:700; }
+.op-control { display:flex; align-items:center; gap:0.5rem; margin-bottom:1rem; flex-wrap:wrap; }
+.op-control label { font-size:0.78rem; font-weight:500; color:var(--gray); width:150px; }
+.ctrl-btn { width:32px; height:32px; border-radius:50%; border:2px solid var(--brand); background:white; color:var(--brand); font-size:1.1rem; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; font-family:inherit; }
+.ctrl-btn:hover { background:var(--brand); color:white; }
+.ctrl-val-op { font-size:1.2rem; font-weight:700; color:var(--brand); min-width:5rem; text-align:center; font-family:'DM Mono',monospace; }
+.metrics-grid { display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin:1.25rem 0; }
+.impact-card { background:var(--white); border:1px solid var(--gray-border); border-radius:14px; padding:1.5rem; }
+.impact-card.highlight { border-color:var(--brand); }
+.impact-label { font-size:0.72rem; font-weight:600; text-transform:uppercase; letter-spacing:0.06em; color:var(--gray); margin-bottom:0.75rem; }
+.impact-compare { display:flex; align-items:center; gap:1rem; margin-bottom:0.75rem; }
+.impact-before, .impact-after { text-align:center; flex:1; }
+.impact-arrow { font-size:1.2rem; color:var(--brand); }
+.impact-val { font-size:1.5rem; font-weight:800; font-family:'DM Mono',monospace; letter-spacing:-0.03em; line-height:1; }
+.impact-val.before { color:var(--gray); }
+.impact-val.after { color:var(--green); }
+.impact-sub { font-size:0.72rem; color:var(--gray); margin-top:0.3rem; }
+.impact-delta { font-size:0.78rem; font-weight:700; background:var(--green-light); color:var(--green); padding:0.25rem 0.65rem; border-radius:20px; display:inline-block; }
+.scale-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; margin-bottom:1.5rem; }
+.scale-card { background:var(--gray-light); border-radius:12px; padding:1.25rem; text-align:center; }
+.scale-card.featured { background:var(--brand-light); border:1.5px solid var(--brand-mid); }
+.scale-val { font-family:'DM Mono',monospace; font-size:1.8rem; font-weight:700; color:var(--brand); }
+.scale-label { font-size:0.78rem; color:var(--gray); margin-top:0.3rem; line-height:1.4; }
+.roi-grid { display:grid; grid-template-columns:1fr 1.4fr; gap:1.25rem; }
+.roi-input { background:var(--white); border:1px solid var(--gray-border); border-radius:14px; padding:1.5rem; }
+.roi-input h4 { font-size:0.78rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--gray); margin-bottom:1rem; }
+.roi-field { margin-bottom:1rem; }
+.roi-field label { display:block; font-size:0.78rem; font-weight:500; margin-bottom:0.35rem; }
+.roi-field input { width:100%; padding:0.55rem 0.75rem; font-family:inherit; font-size:0.9rem; border:1px solid var(--gray-border); border-radius:8px; }
+.roi-output { background:linear-gradient(135deg,var(--dark) 0%,#1f2937 100%); color:white; border-radius:14px; padding:1.75rem; }
+.roi-output h4 { font-size:0.78rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--brand-mid); margin-bottom:0.5rem; }
+.roi-period { display:inline-flex; background:rgba(255,255,255,0.08); border-radius:8px; padding:3px; margin-bottom:1.25rem; }
+.roi-period button { padding:0.35rem 0.85rem; font-size:0.75rem; font-weight:600; border:none; background:transparent; color:rgba(255,255,255,0.7); border-radius:6px; cursor:pointer; font-family:inherit; }
+.roi-period button.active { background:var(--brand); color:white; }
+.roi-result { background:rgba(255,255,255,0.08); border-radius:10px; padding:1rem 1.25rem; margin-bottom:0.75rem; display:flex; justify-content:space-between; align-items:center; }
+.roi-result.feat { background:rgba(255,255,255,0.18); border:1px solid rgba(255,255,255,0.3); }
+.roi-result .lbl { font-size:0.7rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--brand-mid); display:block; margin-bottom:0.2rem; }
+.roi-result .desc { font-size:0.7rem; color:rgba(255,255,255,0.7); }
+.roi-result .val { font-family:'DM Mono',monospace; font-size:1.3rem; font-weight:700; }
+.roi-result.feat .val { color:var(--brand-mid); font-size:1.5rem; }
+
+.footer { text-align:center; padding:2rem; font-size:0.75rem; color:var(--gray); }
+
+@media(max-width:860px) {
+  .hero-grid { grid-template-columns:1fr 1fr; }
+  .class-grid { grid-template-columns:1fr 1fr; }
+  .comp-bar-label { width:150px; }
+  .roi-grid, .metrics-grid, .detail-grid { grid-template-columns:1fr; }
+}
+</style>
+</head>
+<body><header class="site-header">
+<div class="logos">
+<div class="logo-client"><span class="name">Omniteca</span></div>
+<div class="logo-sep"></div>
+<div class="logo-ch"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 158 36" height="30" style="display:block">
+  <circle cx="14" cy="18" r="14" fill="#F8C9AD"/>
+  <circle cx="27" cy="18" r="14" fill="#F07840"/>
+  <text x="48" y="23" font-family="DM Sans,Inter,system-ui,sans-serif" font-size="14" font-weight="500" fill="#3D3D3D">cloud humans</text>
+</svg></div>
+</div>
+<div class="header-badge">Diagnóstico 3.0 · 888 conversas analisadas</div>
+</header><nav class="nav-tabs">
+<button class="nav-tab active" onclick="showTab('visao-geral',this)">Visão geral</button>
+<button class="nav-tab" onclick="showTab('composicao',this)">Composição da base</button>
+<button class="nav-tab" onclick="showTab('mapa',this)">Mapa de Integrações</button>
+</nav><main class="main">
+<div id="visao-geral" class="tab-content active">
+<div class="section-header">
+<div class="section-title">Diagnóstico 3.0 — Omniteca</div>
+<div class="section-subtitle">888 conversas úteis · 15 temas · Out–Dez 2025</div>
+<div class="section-rule"></div>
+</div>
+
+
+
+<div id="vg-fluxo" style="display:none">
+<div class="flow-wrap">
+<svg class="flow-svg" viewBox="0 0 960 470" preserveAspectRatio="xMidYMin meet"><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#CBD5E1"></path></marker></defs><text x="161.0" y="46" text-anchor="middle" style="font-size:13px;font-weight:800;fill:var(--text)">ENTRADA</text><text x="161.0" y="62" text-anchor="middle" style="font-size:10px;fill:var(--gray)">o que chega — por tipo</text><text x="752.0" y="46" text-anchor="middle" style="font-size:13px;font-weight:800;fill:var(--text)">SAÍDA</text><text x="752.0" y="62" text-anchor="middle" style="font-size:10px;fill:var(--gray)">o que a ClaudIA resolve — por fase</text><rect x="86" y="86.0" width="150" height="113.9" fill="#10B981"></rect><text x="161.0" y="147.0" text-anchor="middle" style="font-size:12px;font-weight:700;fill:white">Conteúdo 36%</text><rect x="86" y="199.9" width="150" height="70.7" fill="#3B82F6"></rect><text x="161.0" y="239.3" text-anchor="middle" style="font-size:12px;font-weight:700;fill:white">Visualização 22%</text><rect x="86" y="270.6" width="150" height="100.5" fill="#FF8C42"></rect><text x="161.0" y="324.9" text-anchor="middle" style="font-size:12px;font-weight:700;fill:white">Edição 31%</text><rect x="86" y="371.1" width="150" height="34.9" fill="#8B5CF6"></rect><text x="161.0" y="392.6" text-anchor="middle" style="font-size:12px;font-weight:700;fill:white">Escalonado N3 11%</text><text x="306" y="62" text-anchor="middle" style="font-size:11px;font-weight:700;fill:var(--gray)">100% · 888 tickets</text><path d="M254,246.0 L542,246.0" stroke="#CBD5E1" stroke-width="2" marker-end="url(#arrow)"></path><rect x="560" y="371.1" width="104" height="34.9" fill="#8B5CF6"></rect><rect x="560" y="191.6" width="104" height="179.5" fill="#D8DEE4"></rect><rect x="560" y="86.0" width="104" height="105.6" fill="#10B981"></rect><text x="612.0" y="143.8" text-anchor="middle" style="font-size:17px;font-weight:800;fill:white">33%</text><text x="612.0" y="428" text-anchor="middle" style="font-size:12px;font-weight:700;fill:var(--text)">Conservador</text><text x="612.0" y="444" text-anchor="middle" style="font-size:10px;fill:var(--gray)">automatizado</text><rect x="700" y="371.1" width="104" height="34.9" fill="#8B5CF6"></rect><rect x="700" y="237.0" width="104" height="134.1" fill="#D8DEE4"></rect><rect x="700" y="86.0" width="104" height="151.0" fill="#10B981"></rect><text x="752.0" y="166.5" text-anchor="middle" style="font-size:17px;font-weight:800;fill:white">47%</text><text x="752.0" y="428" text-anchor="middle" style="font-size:12px;font-weight:700;fill:var(--text)">No lançamento</text><text x="752.0" y="444" text-anchor="middle" style="font-size:10px;fill:var(--gray)">automatizado</text><rect x="840" y="371.1" width="104" height="34.9" fill="#8B5CF6"></rect><rect x="840" y="288.2" width="104" height="82.9" fill="#D8DEE4"></rect><rect x="840" y="86.0" width="104" height="202.2" fill="#10B981"></rect><text x="892.0" y="192.1" text-anchor="middle" style="font-size:17px;font-weight:800;fill:white">63%</text><text x="892.0" y="428" text-anchor="middle" style="font-size:12px;font-weight:700;fill:var(--text)">Alvo</text><text x="892.0" y="444" text-anchor="middle" style="font-size:10px;fill:var(--gray)">automatizado</text><line x1="560" y1="371.1" x2="944" y2="371.1" stroke="#8B5CF6" stroke-width="1" stroke-dasharray="4 3" opacity="0.7"></line><text x="944" y="366.1" text-anchor="end" style="font-size:10px;font-weight:700;fill:#8B5CF6">piso humano obrigatório (N3 11%)</text></svg>
+
+<div class="flow-caption">Da esquerda (100% dos tickets por tipo de demanda) para a direita: quanto a ClaudIA resolve em cada fase. O <b style="color:#8B5CF6">N3 (humano obrigatório)</b> é o piso intocado — aparece igual nas três fases. A faixa de lançamento é conservadora (70–100% do teto determinístico); o alvo depende do Mapa de Integrações.</div>
+</div>
+</div>
+
+<div id="vg-cards">
+<div class="state-row">
+<span class="lbl">Cenário:</span>
+<button class="state-btn active" id="st-dia1" onclick="setState('dia1')">No lançamento</button>
+<button class="state-btn" id="st-alvo" onclick="setState('alvo')">Alvo</button>
+
+</div>
+
+<div class="hero-grid">
+<div class="hero-card featured">
+<div class="label">Teto projetado</div>
+<div class="value" id="hero-proj">47%</div>
+<div class="sub" id="hero-proj-sub">No lançamento (só IDS)</div>
+<div class="gap-pill" id="hero-gap">potencial até 63% (alvo)</div>
+<div class="accent-bar"></div>
+</div>
+<div class="hero-card">
+<div class="label">No lançamento</div>
+<div class="value" style="color:var(--brand)">47%</div>
+<div class="sub">Só IDS · Visualização e Edição: 0pp (sem API)</div>
+<div class="accent-bar"></div>
+</div>
+<div class="hero-card">
+<div class="label">Alvo (potencial)</div>
+<div class="value" style="color:var(--green)">63%</div>
+<div class="sub">Com o Mapa de Integrações completo + agentes no ar</div>
+<div class="accent-bar" style="background:var(--green)"></div>
+</div>
+<div class="hero-card" style="border:2px solid var(--purple);background:var(--purple-light)">
+<div class="label" style="color:var(--purple)">⚠ Humano obrigatório</div>
+<div class="value" style="color:var(--purple)">10.9%</div>
+<div class="sub" style="color:var(--purple);font-weight:600">97 tickets · escalonamento N3</div>
+<div class="accent-bar" style="background:var(--purple)"></div>
+</div>
+</div>
+
+
+<div class="section-header">
+<div class="section-title" style="font-size:1.15rem">Composição por natureza da demanda</div>
+<div class="section-rule"></div>
+</div>
+<div class="class-grid">
+<div class="class-card" style="border-top-color:#10B981">
+<div class="cname">🟢 Conteúdo</div>
+<div class="cnum" style="color:#10B981">36%</div>
+<div class="cret">316 tickets · IDS — resolve com base de conhecimento</div>
+</div><div class="class-card" style="border-top-color:#3B82F6">
+<div class="cname">🔵 Visualização</div>
+<div class="cnum" style="color:#3B82F6">22%</div>
+<div class="cret">196 tickets · consulta read-only — paliativo → agêntico</div>
+</div><div class="class-card" style="border-top-color:#FF8C42">
+<div class="cname">🟠 Edição</div>
+<div class="cnum" style="color:#FF8C42">31%</div>
+<div class="cret">279 tickets · escrita/alteração — paliativo → no ar</div>
+</div><div class="class-card" style="border-top-color:#8B5CF6">
+<div class="cname">🟣 Escalonado N3</div>
+<div class="cnum" style="color:#8B5CF6">11%</div>
+<div class="cret">97 tickets · humano sempre</div>
+</div>
+</div>
+<!-- Breakdown visual do teto -->
+<div class="breakdown-wrap" id="breakdown-box">
+<div class="breakdown-title">Como chegamos a <span id="bd-pct">—</span></div>
+<div id="bd-rows"></div>
+<div class="bd-total-row" id="bd-total-row">
+<div class="bd-total-label">Potencial de automação</div>
+<div></div><div></div><div class="bd-op">=</div>
+<div class="bd-contrib">
+<div class="bd-mini-bar-wrap"><div class="bd-mini-bar bd-total-bar-fill" style="background:var(--brand)"></div></div>
+<div class="bd-total-pct">—</div>
+</div>
+</div>
+</div>
+
+</div>
+</div><div id="composicao" class="tab-content">
+<div class="section-header">
+<div class="section-title">Composição da base de suporte</div>
+<div class="section-subtitle">15 temas (15 tópicos) · 888 tickets úteis · clique num tema pra ver detalhes e exemplos reais</div>
+<div class="section-rule"></div>
+</div>
+<div class="comp-section">
+<div class="comp-row" data-tagidx="0" data-classif="conteudo">
+<div class="comp-head" onclick="toggleTheme(0)">
+<div class="comp-caret">▶</div>
+<div class="comp-bar-label">
+<span class="name">Dúvidas pré-compra de produto (catálogo, especificações, disponibilidade)</span>
+<span class="desc">Informações sobre catálogo, especificações técnicas, disponibilidade por CEP e diferenças de modelos Pingoo/Loft/Laraz devem compor a IDS da ClaudIA. Alta automação no lançamento.</span>
+</div>
+<div class="comp-right">
+<div class="comp-meta-row">
+<div class="bar-track"><div class="bar-fill" style="width:100.0%;background:#10B981"><span>229 tickets</span></div></div>
+<div class="bar-pct">25.8%</div>
+<span class="class-badge conteudo">🟢 Conteúdo</span>
+</div>
+<div class="comp-meta-row">
+<div class="ret-pair"><span class="ret-stat">lançamento <b>80%</b></span></div>
+
+</div>
+
+
+</div>
+</div>
+<div class="comp-detail">
+<div class="detail-grid">
+<div class="detail-block">
+<h5>O que é este tema</h5>
+<p>Informações sobre catálogo, especificações técnicas, disponibilidade por CEP e diferenças de modelos Pingoo/Loft/Laraz devem compor a IDS da ClaudIA. Alta automação no lançamento.</p>
+
+<h5>Mecanismo &amp; retenção</h5>
+<p><b>IDS</b> · retenção no lançamento <b>80%</b> (sem gap — IDS resolve direto).</p>
+<div class="score-chips"><span class="score-chip">Determinismo <b>9</b>/10</span><span class="score-chip">Complexidade <b>2</b>/10</span><span class="score-chip">Risco <b>1</b>/10</span></div>
+<p style="font-size:0.76rem;color:var(--gray)">Base de conhecimento resolve sem intervenção. Determinismo máximo — toda informação estática sobre produtos, prazos e políticas.</p>
+
+</div>
+
+</div>
+</div>
+</div><div class="comp-row" data-tagidx="1" data-classif="edicao">
+<div class="comp-head" onclick="toggleTheme(1)">
+<div class="comp-caret">▶</div>
+<div class="comp-bar-label">
+<span class="name">Solicitação de troca, devolução ou cancelamento</span>
+<span class="desc">Pedidos de troca, devolução ou cancelamento de compras em qualquer canal de venda. Os critérios de elegibilidade são claros e o processo pode ser iniciado via API do marketplace ou OMS.</span>
+</div>
+<div class="comp-right">
+<div class="comp-meta-row">
+<div class="bar-track"><div class="bar-fill" style="width:52.4%;background:#FF8C42"><span>120 tickets</span></div></div>
+<div class="bar-pct">13.5%</div>
+<span class="class-badge edicao">🟠 Edição</span>
+</div>
+<div class="comp-meta-row">
+<div class="ret-pair"><span class="ret-stat">lançamento <b>35%</b></span><span class="ret-stat alvo">alvo <b>65%</b></span></div>
+<span class="tag-state dia1" data-tagstate="1">no lançamento</span>
+</div>
+<div class="api-req-row"><span class="api-req-badge">🔗 api_marketplace</span><span class="api-req-badge">🔗 oms_erp</span></div>
+
+</div>
+</div>
+<div class="comp-detail">
+<div class="detail-grid">
+<div class="detail-block">
+<h5>O que é este tema</h5>
+<p>Pedidos de troca, devolução ou cancelamento de compras em qualquer canal de venda. Os critérios de elegibilidade são claros e o processo pode ser iniciado via API do marketplace ou OMS.</p>
+
+<h5>Mecanismo &amp; retenção</h5>
+<p><b>IDS paliativo → Agêntico</b> · retenção no lançamento <b>35%</b> → potencial no alvo <b>65%</b>.</p>
+<div class="score-chips"><span class="score-chip">Determinismo <b>7</b>/10</span><span class="score-chip">Complexidade <b>7</b>/10</span><span class="score-chip">Risco <b>4</b>/10</span></div>
+<p style="font-size:0.76rem;color:var(--gray)">Requer escrita/ação em sistema externo. Complexidade maior: validação de elegibilidade + execução da ação.</p>
+<h5>Integrações necessárias pra alcançar o alvo</h5><div class="integ-need"><span class="integ-chip" data-integ="api_marketplace">api_marketplace</span><span class="integ-chip" data-integ="oms_erp">oms_erp</span></div>
+</div>
+
+</div>
+</div>
+</div><div class="comp-row" data-tagidx="2" data-classif="visualizacao">
+<div class="comp-head" onclick="toggleTheme(2)">
+<div class="comp-caret">▶</div>
+<div class="comp-bar-label">
+<span class="name">Rastreio e atualizações de entrega</span>
+<span class="desc">Contatos pedindo status e previsão de entrega de pedidos em andamento. Com acesso à API do marketplace e site Pingoo/Loft, a informação está disponível em tempo real sem ação humana.</span>
+</div>
+<div class="comp-right">
+<div class="comp-meta-row">
+<div class="bar-track"><div class="bar-fill" style="width:51.5%;background:#3B82F6"><span>118 tickets</span></div></div>
+<div class="bar-pct">13.3%</div>
+<span class="class-badge visualizacao">🔵 Visualização</span>
+</div>
+<div class="comp-meta-row">
+<div class="ret-pair"><span class="ret-stat">lançamento <b>35%</b></span><span class="ret-stat alvo">alvo <b>65%</b></span></div>
+<span class="tag-state dia1" data-tagstate="2">no lançamento</span>
+</div>
+<div class="api-req-row"><span class="api-req-badge">🔗 api_marketplace</span><span class="api-req-badge">🔗 api_site_pingoo</span></div>
+
+</div>
+</div>
+<div class="comp-detail">
+<div class="detail-grid">
+<div class="detail-block">
+<h5>O que é este tema</h5>
+<p>Contatos pedindo status e previsão de entrega de pedidos em andamento. Com acesso à API do marketplace e site Pingoo/Loft, a informação está disponível em tempo real sem ação humana.</p>
+
+<h5>Mecanismo &amp; retenção</h5>
+<p><b>IDS paliativo → Agêntico</b> · retenção no lançamento <b>35%</b> → potencial no alvo <b>65%</b>.</p>
+<div class="score-chips"><span class="score-chip">Determinismo <b>8</b>/10</span><span class="score-chip">Complexidade <b>5</b>/10</span><span class="score-chip">Risco <b>2</b>/10</span></div>
+<p style="font-size:0.76rem;color:var(--gray)">Requer consulta a sistema externo via API. Retenção total depende de integração estar no ar.</p>
+<h5>Integrações necessárias pra alcançar o alvo</h5><div class="integ-need"><span class="integ-chip" data-integ="api_marketplace">api_marketplace</span><span class="integ-chip" data-integ="api_site_pingoo">api_site_pingoo</span></div>
+</div>
+
+</div>
+</div>
+</div><div class="comp-row" data-tagidx="3" data-classif="edicao">
+<div class="comp-head" onclick="toggleTheme(3)">
+<div class="comp-caret">▶</div>
+<div class="comp-bar-label">
+<span class="name">Defeito e protocolo de garantia</span>
+<span class="desc">Relatos de defeito em produto dentro do prazo de garantia. Processo com critérios definidos de elegibilidade e etapas para abertura de protocolo — automável com integração ao sistema interno e marketplace.</span>
+</div>
+<div class="comp-right">
+<div class="comp-meta-row">
+<div class="bar-track"><div class="bar-fill" style="width:36.7%;background:#FF8C42"><span>84 tickets</span></div></div>
+<div class="bar-pct">9.5%</div>
+<span class="class-badge edicao">🟠 Edição</span>
+</div>
+<div class="comp-meta-row">
+<div class="ret-pair"><span class="ret-stat">lançamento <b>35%</b></span><span class="ret-stat alvo">alvo <b>65%</b></span></div>
+<span class="tag-state dia1" data-tagstate="3">no lançamento</span>
+</div>
+<div class="api-req-row"><span class="api-req-badge">🔗 api_marketplace</span><span class="api-req-badge">🔗 erp_backoffice</span></div>
+
+</div>
+</div>
+<div class="comp-detail">
+<div class="detail-grid">
+<div class="detail-block">
+<h5>O que é este tema</h5>
+<p>Relatos de defeito em produto dentro do prazo de garantia. Processo com critérios definidos de elegibilidade e etapas para abertura de protocolo — automável com integração ao sistema interno e marketplace.</p>
+
+<h5>Mecanismo &amp; retenção</h5>
+<p><b>IDS paliativo → Agêntico</b> · retenção no lançamento <b>35%</b> → potencial no alvo <b>65%</b>.</p>
+<div class="score-chips"><span class="score-chip">Determinismo <b>7</b>/10</span><span class="score-chip">Complexidade <b>7</b>/10</span><span class="score-chip">Risco <b>4</b>/10</span></div>
+<p style="font-size:0.76rem;color:var(--gray)">Requer escrita/ação em sistema externo. Complexidade maior: validação de elegibilidade + execução da ação.</p>
+<h5>Integrações necessárias pra alcançar o alvo</h5><div class="integ-need"><span class="integ-chip" data-integ="api_marketplace">api_marketplace</span><span class="integ-chip" data-integ="erp_backoffice">erp_backoffice</span></div>
+</div>
+
+</div>
+</div>
+</div><div class="comp-row" data-tagidx="4" data-classif="n3">
+<div class="comp-head" onclick="toggleTheme(4)">
+<div class="comp-caret">▶</div>
+<div class="comp-bar-label">
+<span class="name">Reclamações de entrega (atraso, extravio, dano)</span>
+<span class="desc">Reclamações com carga emocional alta requerem empatia e poder de resolução comercial. Escalonamento sempre para SAC humano.</span>
+</div>
+<div class="comp-right">
+<div class="comp-meta-row">
+<div class="bar-track"><div class="bar-fill" style="width:33.2%;background:#8B5CF6"><span>76 tickets</span></div></div>
+<div class="bar-pct">8.6%</div>
+<span class="class-badge n3">🟣 Escalonado N3</span>
+</div>
+<div class="comp-meta-row">
+<div class="ret-pair"><span class="ret-stat">lançamento <b>0%</b></span></div>
+
+</div>
+
+
+</div>
+</div>
+<div class="comp-detail">
+<div class="detail-grid">
+<div class="detail-block">
+<h5>O que é este tema</h5>
+<p>Reclamações com carga emocional alta requerem empatia e poder de resolução comercial. Escalonamento sempre para SAC humano.</p>
+
+<h5>Mecanismo &amp; retenção</h5>
+<p><b>Humano</b> · retenção no lançamento <b>0%</b> (sem gap — IDS resolve direto).</p>
+<div class="score-chips"><span class="score-chip">Determinismo <b>2</b>/10</span><span class="score-chip">Complexidade <b>8</b>/10</span><span class="score-chip">Risco <b>6</b>/10</span></div>
+<p style="font-size:0.76rem;color:var(--gray)">Demanda empatia, poder de negociação ou avaliação técnica especializada. Humano sempre.</p>
+
+</div>
+
+</div>
+</div>
+</div><div class="comp-row" data-tagidx="5" data-classif="edicao">
+<div class="comp-head" onclick="toggleTheme(5)">
+<div class="comp-caret">▶</div>
+<div class="comp-bar-label">
+<span class="name">Divergência de itens ou solicitação de peças faltantes</span>
+<span class="desc">Relatos de produtos errados, peças faltantes ou quantidades incorretas na entrega. Exige coleta de informações e abertura de ocorrência no sistema — automável com integração ao ERP e transportadora.</span>
+</div>
+<div class="comp-right">
+<div class="comp-meta-row">
+<div class="bar-track"><div class="bar-fill" style="width:32.8%;background:#FF8C42"><span>75 tickets</span></div></div>
+<div class="bar-pct">8.5%</div>
+<span class="class-badge edicao">🟠 Edição</span>
+</div>
+<div class="comp-meta-row">
+<div class="ret-pair"><span class="ret-stat">lançamento <b>35%</b></span><span class="ret-stat alvo">alvo <b>65%</b></span></div>
+<span class="tag-state dia1" data-tagstate="5">no lançamento</span>
+</div>
+<div class="api-req-row"><span class="api-req-badge">🔗 transportadora</span><span class="api-req-badge">🔗 erp_backoffice</span></div>
+
+</div>
+</div>
+<div class="comp-detail">
+<div class="detail-grid">
+<div class="detail-block">
+<h5>O que é este tema</h5>
+<p>Relatos de produtos errados, peças faltantes ou quantidades incorretas na entrega. Exige coleta de informações e abertura de ocorrência no sistema — automável com integração ao ERP e transportadora.</p>
+
+<h5>Mecanismo &amp; retenção</h5>
+<p><b>IDS paliativo → Agêntico</b> · retenção no lançamento <b>35%</b> → potencial no alvo <b>65%</b>.</p>
+<div class="score-chips"><span class="score-chip">Determinismo <b>7</b>/10</span><span class="score-chip">Complexidade <b>7</b>/10</span><span class="score-chip">Risco <b>4</b>/10</span></div>
+<p style="font-size:0.76rem;color:var(--gray)">Requer escrita/ação em sistema externo. Complexidade maior: validação de elegibilidade + execução da ação.</p>
+<h5>Integrações necessárias pra alcançar o alvo</h5><div class="integ-need"><span class="integ-chip" data-integ="transportadora">transportadora</span><span class="integ-chip" data-integ="erp_backoffice">erp_backoffice</span></div>
+</div>
+
+</div>
+</div>
+</div><div class="comp-row" data-tagidx="6" data-classif="visualizacao">
+<div class="comp-head" onclick="toggleTheme(6)">
+<div class="comp-caret">▶</div>
+<div class="comp-bar-label">
+<span class="name">Consulta de status de reembolso</span>
+<span class="desc">Clientes consultando prazo e situação do reembolso após cancelamento ou devolução aprovada. Com acesso ao sistema interno ou marketplace, o status pode ser consultado e informado sem intervenção humana.</span>
+</div>
+<div class="comp-right">
+<div class="comp-meta-row">
+<div class="bar-track"><div class="bar-fill" style="width:29.7%;background:#3B82F6"><span>68 tickets</span></div></div>
+<div class="bar-pct">7.7%</div>
+<span class="class-badge visualizacao">🔵 Visualização</span>
+</div>
+<div class="comp-meta-row">
+<div class="ret-pair"><span class="ret-stat">lançamento <b>35%</b></span><span class="ret-stat alvo">alvo <b>65%</b></span></div>
+<span class="tag-state dia1" data-tagstate="6">no lançamento</span>
+</div>
+<div class="api-req-row"><span class="api-req-badge">🔗 api_marketplace</span><span class="api-req-badge">🔗 erp_backoffice</span></div>
+
+</div>
+</div>
+<div class="comp-detail">
+<div class="detail-grid">
+<div class="detail-block">
+<h5>O que é este tema</h5>
+<p>Clientes consultando prazo e situação do reembolso após cancelamento ou devolução aprovada. Com acesso ao sistema interno ou marketplace, o status pode ser consultado e informado sem intervenção humana.</p>
+
+<h5>Mecanismo &amp; retenção</h5>
+<p><b>IDS paliativo → Agêntico</b> · retenção no lançamento <b>35%</b> → potencial no alvo <b>65%</b>.</p>
+<div class="score-chips"><span class="score-chip">Determinismo <b>8</b>/10</span><span class="score-chip">Complexidade <b>5</b>/10</span><span class="score-chip">Risco <b>2</b>/10</span></div>
+<p style="font-size:0.76rem;color:var(--gray)">Requer consulta a sistema externo via API. Retenção total depende de integração estar no ar.</p>
+<h5>Integrações necessárias pra alcançar o alvo</h5><div class="integ-need"><span class="integ-chip" data-integ="api_marketplace">api_marketplace</span><span class="integ-chip" data-integ="erp_backoffice">erp_backoffice</span></div>
+</div>
+
+</div>
+</div>
+</div><div class="comp-row" data-tagidx="7" data-classif="conteudo">
+<div class="comp-head" onclick="toggleTheme(7)">
+<div class="comp-caret">▶</div>
+<div class="comp-bar-label">
+<span class="name">FAQ de uso e instalação de produto</span>
+<span class="desc">Dúvidas sobre instalação, manutenção, compatibilidade e uso cotidiano do produto. Resolvíveis com FAQ técnico na IDS da ClaudIA. Automação imediata no lançamento.</span>
+</div>
+<div class="comp-right">
+<div class="comp-meta-row">
+<div class="bar-track"><div class="bar-fill" style="width:24.5%;background:#10B981"><span>56 tickets</span></div></div>
+<div class="bar-pct">6.3%</div>
+<span class="class-badge conteudo">🟢 Conteúdo</span>
+</div>
+<div class="comp-meta-row">
+<div class="ret-pair"><span class="ret-stat">lançamento <b>80%</b></span></div>
+
+</div>
+
+
+</div>
+</div>
+<div class="comp-detail">
+<div class="detail-grid">
+<div class="detail-block">
+<h5>O que é este tema</h5>
+<p>Dúvidas sobre instalação, manutenção, compatibilidade e uso cotidiano do produto. Resolvíveis com FAQ técnico na IDS da ClaudIA. Automação imediata no lançamento.</p>
+
+<h5>Mecanismo &amp; retenção</h5>
+<p><b>IDS</b> · retenção no lançamento <b>80%</b> (sem gap — IDS resolve direto).</p>
+<div class="score-chips"><span class="score-chip">Determinismo <b>9</b>/10</span><span class="score-chip">Complexidade <b>2</b>/10</span><span class="score-chip">Risco <b>1</b>/10</span></div>
+<p style="font-size:0.76rem;color:var(--gray)">Base de conhecimento resolve sem intervenção. Determinismo máximo — toda informação estática sobre produtos, prazos e políticas.</p>
+
+</div>
+
+</div>
+</div>
+</div><div class="comp-row" data-tagidx="8" data-classif="n3">
+<div class="comp-head" onclick="toggleTheme(8)">
+<div class="comp-caret">▶</div>
+<div class="comp-bar-label">
+<span class="name">Parcerias e B2B</span>
+<span class="desc">Contatos de empresas interessadas em compras por volume, parcerias ou revendas. Requerem interação qualificada do time Comercial — escalonamento direto.</span>
+</div>
+<div class="comp-right">
+<div class="comp-meta-row">
+<div class="bar-track"><div class="bar-fill" style="width:7.9%;background:#8B5CF6"><span>18 tickets</span></div></div>
+<div class="bar-pct">2.0%</div>
+<span class="class-badge n3">🟣 Escalonado N3</span>
+</div>
+<div class="comp-meta-row">
+<div class="ret-pair"><span class="ret-stat">lançamento <b>0%</b></span></div>
+
+</div>
+
+
+</div>
+</div>
+<div class="comp-detail">
+<div class="detail-grid">
+<div class="detail-block">
+<h5>O que é este tema</h5>
+<p>Contatos de empresas interessadas em compras por volume, parcerias ou revendas. Requerem interação qualificada do time Comercial — escalonamento direto.</p>
+
+<h5>Mecanismo &amp; retenção</h5>
+<p><b>Humano</b> · retenção no lançamento <b>0%</b> (sem gap — IDS resolve direto).</p>
+<div class="score-chips"><span class="score-chip">Determinismo <b>2</b>/10</span><span class="score-chip">Complexidade <b>8</b>/10</span><span class="score-chip">Risco <b>6</b>/10</span></div>
+<p style="font-size:0.76rem;color:var(--gray)">Demanda empatia, poder de negociação ou avaliação técnica especializada. Humano sempre.</p>
+
+</div>
+
+</div>
+</div>
+</div><div class="comp-row" data-tagidx="9" data-classif="conteudo">
+<div class="comp-head" onclick="toggleTheme(9)">
+<div class="comp-caret">▶</div>
+<div class="comp-bar-label">
+<span class="name">Dúvidas técnicas e manuais de instalação</span>
+<span class="desc">Perguntas sobre instalação técnica, dimensionamento e uso adequado de produtos. Manuais e guias ilustrados devem compor a IDS da ClaudIA. Alta automação no lançamento.</span>
+</div>
+<div class="comp-right">
+<div class="comp-meta-row">
+<div class="bar-track"><div class="bar-fill" style="width:7.0%;background:#10B981"><span>16 tickets</span></div></div>
+<div class="bar-pct">1.8%</div>
+<span class="class-badge conteudo">🟢 Conteúdo</span>
+</div>
+<div class="comp-meta-row">
+<div class="ret-pair"><span class="ret-stat">lançamento <b>80%</b></span></div>
+
+</div>
+
+
+</div>
+</div>
+<div class="comp-detail">
+<div class="detail-grid">
+<div class="detail-block">
+<h5>O que é este tema</h5>
+<p>Perguntas sobre instalação técnica, dimensionamento e uso adequado de produtos. Manuais e guias ilustrados devem compor a IDS da ClaudIA. Alta automação no lançamento.</p>
+
+<h5>Mecanismo &amp; retenção</h5>
+<p><b>IDS</b> · retenção no lançamento <b>80%</b> (sem gap — IDS resolve direto).</p>
+<div class="score-chips"><span class="score-chip">Determinismo <b>9</b>/10</span><span class="score-chip">Complexidade <b>2</b>/10</span><span class="score-chip">Risco <b>1</b>/10</span></div>
+<p style="font-size:0.76rem;color:var(--gray)">Base de conhecimento resolve sem intervenção. Determinismo máximo — toda informação estática sobre produtos, prazos e políticas.</p>
+
+</div>
+
+</div>
+</div>
+</div><div class="comp-row" data-tagidx="10" data-classif="visualizacao">
+<div class="comp-head" onclick="toggleTheme(10)">
+<div class="comp-caret">▶</div>
+<div class="comp-bar-label">
+<span class="name">Emissão / envio de nota fiscal</span>
+<span class="desc">Pedidos de reenvio ou link de acesso à nota fiscal de compras realizadas. Com integração ao sistema de faturamento, o documento pode ser localizado e reenviado de forma automatizada.</span>
+</div>
+<div class="comp-right">
+<div class="comp-meta-row">
+<div class="bar-track"><div class="bar-fill" style="width:4.4%;background:#3B82F6"><span>10 tickets</span></div></div>
+<div class="bar-pct">1.1%</div>
+<span class="class-badge visualizacao">🔵 Visualização</span>
+</div>
+<div class="comp-meta-row">
+<div class="ret-pair"><span class="ret-stat">lançamento <b>35%</b></span><span class="ret-stat alvo">alvo <b>65%</b></span></div>
+<span class="tag-state dia1" data-tagstate="10">no lançamento</span>
+</div>
+<div class="api-req-row"><span class="api-req-badge">🔗 erp_faturamento</span></div>
+
+</div>
+</div>
+<div class="comp-detail">
+<div class="detail-grid">
+<div class="detail-block">
+<h5>O que é este tema</h5>
+<p>Pedidos de reenvio ou link de acesso à nota fiscal de compras realizadas. Com integração ao sistema de faturamento, o documento pode ser localizado e reenviado de forma automatizada.</p>
+
+<h5>Mecanismo &amp; retenção</h5>
+<p><b>IDS paliativo → Agêntico</b> · retenção no lançamento <b>35%</b> → potencial no alvo <b>65%</b>.</p>
+<div class="score-chips"><span class="score-chip">Determinismo <b>8</b>/10</span><span class="score-chip">Complexidade <b>5</b>/10</span><span class="score-chip">Risco <b>2</b>/10</span></div>
+<p style="font-size:0.76rem;color:var(--gray)">Requer consulta a sistema externo via API. Retenção total depende de integração estar no ar.</p>
+<h5>Integrações necessárias pra alcançar o alvo</h5><div class="integ-need"><span class="integ-chip" data-integ="erp_faturamento">erp_faturamento</span></div>
+</div>
+
+</div>
+</div>
+</div><div class="comp-row" data-tagidx="11" data-classif="conteudo">
+<div class="comp-head" onclick="toggleTheme(11)">
+<div class="comp-caret">▶</div>
+<div class="comp-bar-label">
+<span class="name">Programa Pingoo Clube (benefícios e validação de cupom)</span>
+<span class="desc">Regras do programa de fidelidade, validação de cupons e benefícios exclusivos na IDS.</span>
+</div>
+<div class="comp-right">
+<div class="comp-meta-row">
+<div class="bar-track"><div class="bar-fill" style="width:3.9%;background:#10B981"><span>9 tickets</span></div></div>
+<div class="bar-pct">1.0%</div>
+<span class="class-badge conteudo">🟢 Conteúdo</span>
+</div>
+<div class="comp-meta-row">
+<div class="ret-pair"><span class="ret-stat">lançamento <b>80%</b></span></div>
+
+</div>
+
+
+</div>
+</div>
+<div class="comp-detail">
+<div class="detail-grid">
+<div class="detail-block">
+<h5>O que é este tema</h5>
+<p>Regras do programa de fidelidade, validação de cupons e benefícios exclusivos na IDS.</p>
+
+<h5>Mecanismo &amp; retenção</h5>
+<p><b>IDS</b> · retenção no lançamento <b>80%</b> (sem gap — IDS resolve direto).</p>
+<div class="score-chips"><span class="score-chip">Determinismo <b>9</b>/10</span><span class="score-chip">Complexidade <b>2</b>/10</span><span class="score-chip">Risco <b>1</b>/10</span></div>
+<p style="font-size:0.76rem;color:var(--gray)">Base de conhecimento resolve sem intervenção. Determinismo máximo — toda informação estática sobre produtos, prazos e políticas.</p>
+
+</div>
+
+</div>
+</div>
+</div><div class="comp-row" data-tagidx="12" data-classif="conteudo">
+<div class="comp-head" onclick="toggleTheme(12)">
+<div class="comp-caret">▶</div>
+<div class="comp-bar-label">
+<span class="name">Como localizar número do pedido / código de rastreio</span>
+<span class="desc">FAQ explicando como localizar número do pedido em cada marketplace e no site próprio.</span>
+</div>
+<div class="comp-right">
+<div class="comp-meta-row">
+<div class="bar-track"><div class="bar-fill" style="width:2.6%;background:#10B981"><span>6 tickets</span></div></div>
+<div class="bar-pct">0.7%</div>
+<span class="class-badge conteudo">🟢 Conteúdo</span>
+</div>
+<div class="comp-meta-row">
+<div class="ret-pair"><span class="ret-stat">lançamento <b>80%</b></span></div>
+
+</div>
+
+
+</div>
+</div>
+<div class="comp-detail">
+<div class="detail-grid">
+<div class="detail-block">
+<h5>O que é este tema</h5>
+<p>FAQ explicando como localizar número do pedido em cada marketplace e no site próprio.</p>
+
+<h5>Mecanismo &amp; retenção</h5>
+<p><b>IDS</b> · retenção no lançamento <b>80%</b> (sem gap — IDS resolve direto).</p>
+<div class="score-chips"><span class="score-chip">Determinismo <b>9</b>/10</span><span class="score-chip">Complexidade <b>2</b>/10</span><span class="score-chip">Risco <b>1</b>/10</span></div>
+<p style="font-size:0.76rem;color:var(--gray)">Base de conhecimento resolve sem intervenção. Determinismo máximo — toda informação estática sobre produtos, prazos e políticas.</p>
+
+</div>
+
+</div>
+</div>
+</div><div class="comp-row" data-tagidx="13" data-classif="n3">
+<div class="comp-head" onclick="toggleTheme(13)">
+<div class="comp-caret">▶</div>
+<div class="comp-bar-label">
+<span class="name">Reclamação formal (Procon / Reclame Aqui)</span>
+<span class="desc">Reclamações formais registradas em Procon, Reclame Aqui ou órgãos de defesa do consumidor. Exigem gestão especializada e resposta dentro de prazo legal — escalonamento imediato para time de relacionamento.</span>
+</div>
+<div class="comp-right">
+<div class="comp-meta-row">
+<div class="bar-track"><div class="bar-fill" style="width:0.9%;background:#8B5CF6"><span>2 tickets</span></div></div>
+<div class="bar-pct">0.2%</div>
+<span class="class-badge n3">🟣 Escalonado N3</span>
+</div>
+<div class="comp-meta-row">
+<div class="ret-pair"><span class="ret-stat">lançamento <b>0%</b></span></div>
+
+</div>
+
+
+</div>
+</div>
+<div class="comp-detail">
+<div class="detail-grid">
+<div class="detail-block">
+<h5>O que é este tema</h5>
+<p>Reclamações formais registradas em Procon, Reclame Aqui ou órgãos de defesa do consumidor. Exigem gestão especializada e resposta dentro de prazo legal — escalonamento imediato para time de relacionamento.</p>
+
+<h5>Mecanismo &amp; retenção</h5>
+<p><b>Humano</b> · retenção no lançamento <b>0%</b> (sem gap — IDS resolve direto).</p>
+<div class="score-chips"><span class="score-chip">Determinismo <b>2</b>/10</span><span class="score-chip">Complexidade <b>8</b>/10</span><span class="score-chip">Risco <b>6</b>/10</span></div>
+<p style="font-size:0.76rem;color:var(--gray)">Demanda empatia, poder de negociação ou avaliação técnica especializada. Humano sempre.</p>
+
+</div>
+
+</div>
+</div>
+</div><div class="comp-row" data-tagidx="14" data-classif="n3">
+<div class="comp-head" onclick="toggleTheme(14)">
+<div class="comp-caret">▶</div>
+<div class="comp-bar-label">
+<span class="name">Acionamento de garantia / Oxidação</span>
+<span class="desc">Acionamentos de garantia por oxidação ou danos estruturais que exigem laudo técnico e análise caso a caso. Requerem especialista para avaliação — escalonamento direto.</span>
+</div>
+<div class="comp-right">
+<div class="comp-meta-row">
+<div class="bar-track"><div class="bar-fill" style="width:0.4%;background:#8B5CF6"><span>1 tickets</span></div></div>
+<div class="bar-pct">0.1%</div>
+<span class="class-badge n3">🟣 Escalonado N3</span>
+</div>
+<div class="comp-meta-row">
+<div class="ret-pair"><span class="ret-stat">lançamento <b>0%</b></span></div>
+
+</div>
+
+
+</div>
+</div>
+<div class="comp-detail">
+<div class="detail-grid">
+<div class="detail-block">
+<h5>O que é este tema</h5>
+<p>Acionamentos de garantia por oxidação ou danos estruturais que exigem laudo técnico e análise caso a caso. Requerem especialista para avaliação — escalonamento direto.</p>
+
+<h5>Mecanismo &amp; retenção</h5>
+<p><b>Humano</b> · retenção no lançamento <b>0%</b> (sem gap — IDS resolve direto).</p>
+<div class="score-chips"><span class="score-chip">Determinismo <b>2</b>/10</span><span class="score-chip">Complexidade <b>8</b>/10</span><span class="score-chip">Risco <b>6</b>/10</span></div>
+<p style="font-size:0.76rem;color:var(--gray)">Demanda empatia, poder de negociação ou avaliação técnica especializada. Humano sempre.</p>
+
+</div>
+
+</div>
+</div>
+</div>
+</div>
+</div><div id="mapa" class="tab-content">
+<div class="section-header">
+<div class="section-title">Mapa de Integrações</div>
+<div class="section-subtitle">6 integrações · 2 bloqueante(s) do teto alvo · marque o estado real de cada uma</div>
+<div class="section-rule"></div>
+</div>
+
+<div class="map-viewtoggle">
+<button class="active" onclick="setMapView('grafo',this)">🕸️ Grafo</button>
+<button onclick="setMapView('lista',this)">☰ Lista detalhada</button>
+</div>
+
+<div id="map-grafo">
+<div class="graph-wrap">
+<div class="graph-legend">
+<span><span class="lg-dot" style="background:var(--brand)"></span>Tema (tamanho = volume)</span>
+<span><span class="lg-dot" style="background:white;border:2px solid var(--blue)"></span>Integração read</span>
+<span><span class="lg-dot" style="background:white;border:2px solid var(--ch-orange)"></span>Integração write</span>
+<span><span class="lg-dot" style="background:var(--green)"></span>No ar</span>
+<span><span class="lg-dot" style="background:var(--green-light);border:2px solid var(--green)"></span>Tema destravado (alvo)</span>
+</div>
+<svg class="graph-svg" viewBox="0 0 980 324" preserveAspectRatio="xMidYMin meet"><path class="gedge" data-theme="Solicitação de troca, devolução ou cancelamento" data-integ="api_marketplace" d="M440,47 C572,47 572,47 704,47"></path><path class="gedge" data-theme="Solicitação de troca, devolução ou cancelamento" data-integ="oms_erp" d="M440,47 C572,47 572,139 704,139"></path><path class="gedge" data-theme="Rastreio e atualizações de entrega" data-integ="api_marketplace" d="M440,93 C572,93 572,47 704,47"></path><path class="gedge" data-theme="Rastreio e atualizações de entrega" data-integ="api_site_pingoo" d="M440,93 C572,93 572,185 704,185"></path><path class="gedge" data-theme="Defeito e protocolo de garantia" data-integ="api_marketplace" d="M440,139 C572,139 572,47 704,47"></path><path class="gedge" data-theme="Defeito e protocolo de garantia" data-integ="erp_backoffice" d="M440,139 C572,139 572,93 704,93"></path><path class="gedge" data-theme="Divergência de itens ou solicitação de peças faltantes" data-integ="transportadora" d="M440,185 C572,185 572,231 704,231"></path><path class="gedge" data-theme="Divergência de itens ou solicitação de peças faltantes" data-integ="erp_backoffice" d="M440,185 C572,185 572,93 704,93"></path><path class="gedge" data-theme="Consulta de status de reembolso" data-integ="api_marketplace" d="M440,231 C572,231 572,47 704,47"></path><path class="gedge" data-theme="Consulta de status de reembolso" data-integ="erp_backoffice" d="M440,231 C572,231 572,93 704,93"></path><path class="gedge" data-theme="Emissão / envio de nota fiscal" data-integ="erp_faturamento" d="M440,277 C572,277 572,277 704,277"></path><g class="gth" data-theme="Solicitação de troca, devolução ou cancelamento" onmouseenter="hlNode(this)" onmouseleave="unhl()"><rect x="60" y="29" width="380" height="36" rx="8" style="stroke:#FF8C42"></rect><text x="72" y="51">Solicitação de troca, devolução ou…</text><text class="sub" x="428" y="51" text-anchor="end">120t</text></g><g class="gth" data-theme="Rastreio e atualizações de entrega" onmouseenter="hlNode(this)" onmouseleave="unhl()"><rect x="60" y="75" width="380" height="36" rx="8" style="stroke:#3B82F6"></rect><text x="72" y="97">Rastreio e atualizações de entrega</text><text class="sub" x="428" y="97" text-anchor="end">118t</text></g><g class="gth" data-theme="Defeito e protocolo de garantia" onmouseenter="hlNode(this)" onmouseleave="unhl()"><rect x="60" y="123" width="380" height="31" rx="8" style="stroke:#FF8C42"></rect><text x="72" y="143">Defeito e protocolo de garantia</text><text class="sub" x="428" y="143" text-anchor="end">84t</text></g><g class="gth" data-theme="Divergência de itens ou solicitação de peças faltantes" onmouseenter="hlNode(this)" onmouseleave="unhl()"><rect x="60" y="170" width="380" height="30" rx="8" style="stroke:#FF8C42"></rect><text x="72" y="189">Divergência de itens ou solicitaçã…</text><text class="sub" x="428" y="189" text-anchor="end">75t</text></g><g class="gth" data-theme="Consulta de status de reembolso" onmouseenter="hlNode(this)" onmouseleave="unhl()"><rect x="60" y="216" width="380" height="29" rx="8" style="stroke:#3B82F6"></rect><text x="72" y="235">Consulta de status de reembolso</text><text class="sub" x="428" y="235" text-anchor="end">68t</text></g><g class="gth" data-theme="Emissão / envio de nota fiscal" onmouseenter="hlNode(this)" onmouseleave="unhl()"><rect x="60" y="266" width="380" height="21" rx="8" style="stroke:#3B82F6"></rect><text x="72" y="281">Emissão / envio de nota fiscal</text><text class="sub" x="428" y="281" text-anchor="end">10t</text></g><g class="gin" data-integ="api_marketplace" onmouseenter="hlNode(this)" onmouseleave="unhl()" onclick="cycleInteg('api_marketplace')"><circle cx="720" cy="47" r="9" style="stroke:#3B82F6"></circle><text class="opi" x="720" y="50" text-anchor="middle" style="font-size:9px;font-weight:700">R</text><text x="736" y="51">API Marketplace (ML / Shopee / A…</text></g><g class="gin" data-integ="erp_backoffice" onmouseenter="hlNode(this)" onmouseleave="unhl()" onclick="cycleInteg('erp_backoffice')"><circle cx="720" cy="93" r="9" style="stroke:#3B82F6"></circle><text class="opi" x="720" y="96" text-anchor="middle" style="font-size:9px;font-weight:700">R</text><text x="736" y="97">ERP / Backoffice Omniteca</text></g><g class="gin" data-integ="oms_erp" onmouseenter="hlNode(this)" onmouseleave="unhl()" onclick="cycleInteg('oms_erp')"><circle cx="720" cy="139" r="9" style="stroke:#FF8C42"></circle><text class="opi" x="720" y="142" text-anchor="middle" style="font-size:9px;font-weight:700">W</text><text x="736" y="143">Sistema OMS / ERP (Pedidos e Dev…</text></g><g class="gin" data-integ="api_site_pingoo" onmouseenter="hlNode(this)" onmouseleave="unhl()" onclick="cycleInteg('api_site_pingoo')"><circle cx="720" cy="185" r="9" style="stroke:#3B82F6"></circle><text class="opi" x="720" y="188" text-anchor="middle" style="font-size:9px;font-weight:700">R</text><text x="736" y="189">API Site Pingoo / Loft7</text></g><g class="gin" data-integ="transportadora" onmouseenter="hlNode(this)" onmouseleave="unhl()" onclick="cycleInteg('transportadora')"><circle cx="720" cy="231" r="9" style="stroke:#FF8C42"></circle><text class="opi" x="720" y="234" text-anchor="middle" style="font-size:9px;font-weight:700">W</text><text x="736" y="235">API Transportadora / Logística</text></g><g class="gin" data-integ="erp_faturamento" onmouseenter="hlNode(this)" onmouseleave="unhl()" onclick="cycleInteg('erp_faturamento')"><circle cx="720" cy="277" r="9" style="stroke:#3B82F6"></circle><text class="opi" x="720" y="280" text-anchor="middle" style="font-size:9px;font-weight:700">R</text><text x="736" y="281">ERP / Sistema de Faturamento</text></g></svg>
+<div class="graph-hint">Clique num nó de integração pra ciclar A validar → Em construção → No ar. Passe o mouse num nó pra destacar as conexões. Um tema só "acende" (alvo) quando <b>todas</b> as integrações que ele precisa estão no ar.</div>
+</div>
+</div>
+
+<div id="map-lista" style="display:none">
+<div class="map-bulk">
+<span class="lbl">Marcar todas:</span>
+<button class="state-btn" onclick="bulkInteg(0)">A validar</button>
+<button class="state-btn" onclick="bulkInteg(1)">Em construção</button>
+<button class="state-btn" onclick="bulkInteg(2)">No ar (alvo)</button>
+</div>
+<div class="integ-card bloqueante" id="card-api_marketplace">
+<div class="integ-head">
+<div>
+<div class="integ-title">API Marketplace (ML / Shopee / Amazon / Casas Bahia)</div>
+<div class="integ-sub"><span class="op-badge read">read</span> &nbsp;API · Mercado Livre, Shopee, Amazon, Casas Bahia</div>
+</div>
+<span class="crit-badge bloqueante">Bloqueia teto alvo</span>
+</div>
+<div class="integ-meta">
+<span><b>390</b> tickets (43.9%)</span>
+<span>Δ teto: <b>+6.6pp</b></span>
+<span>Status: <b>A validar</b></span>
+</div>
+<div class="integ-tags">Atende: <span class="t">Rastreio e atualizações de entrega</span><span class="t">Consulta de status de reembolso</span><span class="t">Solicitação de troca, devolução ou cancelamento</span><span class="t">Defeito e protocolo de garantia</span></div>
+<div class="integ-evid">"Rastreio e atualizações de entrega — maior volume do diagnóstico (11,9%)" · "Solicitação de troca/devolução precisa verificar elegibilidade no marketplace" · "Problemas técnicos pós-compra precisam verificar status do pedido para triagem"</div>
+<div class="tri-state" data-integ="api_marketplace">
+<button data-s="0" onclick="setInteg('api_marketplace',0)">A validar</button>
+<button data-s="1" onclick="setInteg('api_marketplace',1)">Em construção</button>
+<button data-s="2" onclick="setInteg('api_marketplace',2)">No ar</button>
+</div>
+</div><div class="integ-card " id="card-api_site_pingoo">
+<div class="integ-head">
+<div>
+<div class="integ-title">API Site Pingoo / Loft7</div>
+<div class="integ-sub"><span class="op-badge read">read</span> &nbsp;API · Site próprio Pingoo e Loft7</div>
+</div>
+<span class="crit-badge incremental">Incremental</span>
+</div>
+<div class="integ-meta">
+<span><b>118</b> tickets (13.3%)</span>
+<span>Δ teto: <b>+2.0pp</b></span>
+<span>Status: <b>A validar</b></span>
+</div>
+<div class="integ-tags">Atende: <span class="t">Rastreio e atualizações de entrega</span></div>
+<div class="integ-evid">"Rastreio de pedidos feitos no site próprio das marcas"</div>
+<div class="tri-state" data-integ="api_site_pingoo">
+<button data-s="0" onclick="setInteg('api_site_pingoo',0)">A validar</button>
+<button data-s="1" onclick="setInteg('api_site_pingoo',1)">Em construção</button>
+<button data-s="2" onclick="setInteg('api_site_pingoo',2)">No ar</button>
+</div>
+</div><div class="integ-card bloqueante" id="card-erp_backoffice">
+<div class="integ-head">
+<div>
+<div class="integ-title">ERP / Backoffice Omniteca</div>
+<div class="integ-sub"><span class="op-badge read">read</span> &nbsp;Sistema interno · ERP interno Omniteca</div>
+</div>
+<span class="crit-badge bloqueante">Bloqueia teto alvo</span>
+</div>
+<div class="integ-meta">
+<span><b>227</b> tickets (25.6%)</span>
+<span>Δ teto: <b>+3.8pp</b></span>
+<span>Status: <b>A validar</b></span>
+</div>
+<div class="integ-tags">Atende: <span class="t">Consulta de status de reembolso</span><span class="t">Divergência de itens ou solicitação de peças faltantes</span><span class="t">Defeito e protocolo de garantia</span></div>
+<div class="integ-evid">"Consulta de status de reembolso depende de confirmação no sistema interno" · "Divergência de itens requer registro e consulta no backoffice" · "Problemas técnicos pós-compra precisam verificar histórico de garantia"</div>
+<div class="tri-state" data-integ="erp_backoffice">
+<button data-s="0" onclick="setInteg('erp_backoffice',0)">A validar</button>
+<button data-s="1" onclick="setInteg('erp_backoffice',1)">Em construção</button>
+<button data-s="2" onclick="setInteg('erp_backoffice',2)">No ar</button>
+</div>
+</div><div class="integ-card " id="card-oms_erp">
+<div class="integ-head">
+<div>
+<div class="integ-title">Sistema OMS / ERP (Pedidos e Devoluções)</div>
+<div class="integ-sub"><span class="op-badge write">write</span> &nbsp;Sistema interno · OMS interno Omniteca</div>
+</div>
+<span class="crit-badge incremental">Incremental</span>
+</div>
+<div class="integ-meta">
+<span><b>120</b> tickets (13.5%)</span>
+<span>Δ teto: <b>+2.0pp</b></span>
+<span>Status: <b>A validar</b></span>
+</div>
+<div class="integ-tags">Atende: <span class="t">Solicitação de troca, devolução ou cancelamento</span></div>
+<div class="integ-evid">"Abertura de solicitações de troca e devolução requer escrita no OMS" · "Cancelamento de pedidos exige ação no sistema de gestão de pedidos"</div>
+<div class="tri-state" data-integ="oms_erp">
+<button data-s="0" onclick="setInteg('oms_erp',0)">A validar</button>
+<button data-s="1" onclick="setInteg('oms_erp',1)">Em construção</button>
+<button data-s="2" onclick="setInteg('oms_erp',2)">No ar</button>
+</div>
+</div><div class="integ-card " id="card-erp_faturamento">
+<div class="integ-head">
+<div>
+<div class="integ-title">ERP / Sistema de Faturamento</div>
+<div class="integ-sub"><span class="op-badge read">read</span> &nbsp;Sistema interno · Sistema de faturamento Omniteca</div>
+</div>
+<span class="crit-badge incremental">Incremental</span>
+</div>
+<div class="integ-meta">
+<span><b>10</b> tickets (1.1%)</span>
+<span>Δ teto: <b>+0.3pp</b></span>
+<span>Status: <b>A validar</b></span>
+</div>
+<div class="integ-tags">Atende: <span class="t">Emissão / envio de nota fiscal</span></div>
+<div class="integ-evid">"Reenvio de nota fiscal exige acesso ao sistema de faturamento"</div>
+<div class="tri-state" data-integ="erp_faturamento">
+<button data-s="0" onclick="setInteg('erp_faturamento',0)">A validar</button>
+<button data-s="1" onclick="setInteg('erp_faturamento',1)">Em construção</button>
+<button data-s="2" onclick="setInteg('erp_faturamento',2)">No ar</button>
+</div>
+</div><div class="integ-card " id="card-transportadora">
+<div class="integ-head">
+<div>
+<div class="integ-title">API Transportadora / Logística</div>
+<div class="integ-sub"><span class="op-badge write">write</span> &nbsp;API · Transportadoras parceiras</div>
+</div>
+<span class="crit-badge incremental">Incremental</span>
+</div>
+<div class="integ-meta">
+<span><b>75</b> tickets (8.5%)</span>
+<span>Δ teto: <b>+1.3pp</b></span>
+<span>Status: <b>A validar</b></span>
+</div>
+<div class="integ-tags">Atende: <span class="t">Divergência de itens ou solicitação de peças faltantes</span></div>
+<div class="integ-evid">"Divergência de itens e peças faltantes requer abertura de ocorrência com a transportadora"</div>
+<div class="tri-state" data-integ="transportadora">
+<button data-s="0" onclick="setInteg('transportadora',0)">A validar</button>
+<button data-s="1" onclick="setInteg('transportadora',1)">Em construção</button>
+<button data-s="2" onclick="setInteg('transportadora',2)">No ar</button>
+</div>
+</div>
+</div>
+</div><script id="data" type="application/json">{"client": "Omniteca", "total": 888, "tetos": {"dia1": 47.2, "alvo": 63.2, "gap_pp": 16.0}, "faixaMin": 0.7, "tags": [{"nome": "Dúvidas pré-compra de produto (catálogo, especificações, disponibilidade)", "classe": "conteudo", "tickets": 229, "ret_dia1": 0.8, "ret_alvo": 0.8, "integracoes": []}, {"nome": "Solicitação de troca, devolução ou cancelamento", "classe": "edicao", "tickets": 120, "ret_dia1": 0.35, "ret_alvo": 0.65, "integracoes": ["api_marketplace", "oms_erp"]}, {"nome": "Rastreio e atualizações de entrega", "classe": "visualizacao", "tickets": 118, "ret_dia1": 0.35, "ret_alvo": 0.65, "integracoes": ["api_marketplace", "api_site_pingoo"]}, {"nome": "Defeito e protocolo de garantia", "classe": "edicao", "tickets": 84, "ret_dia1": 0.35, "ret_alvo": 0.65, "integracoes": ["api_marketplace", "erp_backoffice"]}, {"nome": "Reclamações de entrega (atraso, extravio, dano)", "classe": "escalonado_n3", "tickets": 76, "ret_dia1": 0.0, "ret_alvo": 0.0, "integracoes": []}, {"nome": "Divergência de itens ou solicitação de peças faltantes", "classe": "edicao", "tickets": 75, "ret_dia1": 0.35, "ret_alvo": 0.65, "integracoes": ["transportadora", "erp_backoffice"]}, {"nome": "Consulta de status de reembolso", "classe": "visualizacao", "tickets": 68, "ret_dia1": 0.35, "ret_alvo": 0.65, "integracoes": ["api_marketplace", "erp_backoffice"]}, {"nome": "FAQ de uso e instalação de produto", "classe": "conteudo", "tickets": 56, "ret_dia1": 0.8, "ret_alvo": 0.8, "integracoes": []}, {"nome": "Parcerias e B2B", "classe": "escalonado_n3", "tickets": 18, "ret_dia1": 0.0, "ret_alvo": 0.0, "integracoes": []}, {"nome": "Dúvidas técnicas e manuais de instalação", "classe": "conteudo", "tickets": 16, "ret_dia1": 0.8, "ret_alvo": 0.8, "integracoes": []}, {"nome": "Emissão / envio de nota fiscal", "classe": "visualizacao", "tickets": 10, "ret_dia1": 0.35, "ret_alvo": 0.65, "integracoes": ["erp_faturamento"]}, {"nome": "Programa Pingoo Clube (benefícios e validação de cupom)", "classe": "conteudo", "tickets": 9, "ret_dia1": 0.8, "ret_alvo": 0.8, "integracoes": []}, {"nome": "Como localizar número do pedido / código de rastreio", "classe": "conteudo", "tickets": 6, "ret_dia1": 0.8, "ret_alvo": 0.8, "integracoes": []}, {"nome": "Reclamação formal (Procon / Reclame Aqui)", "classe": "escalonado_n3", "tickets": 2, "ret_dia1": 0.0, "ret_alvo": 0.0, "integracoes": []}, {"nome": "Acionamento de garantia / Oxidação", "classe": "escalonado_n3", "tickets": 1, "ret_dia1": 0.0, "ret_alvo": 0.0, "integracoes": []}], "integracoes": [{"id": "api_marketplace", "nome": "API Marketplace (ML / Shopee / Amazon / Casas Bahia)", "delta": 6.6}, {"id": "api_site_pingoo", "nome": "API Site Pingoo / Loft7", "delta": 2.0}, {"id": "erp_backoffice", "nome": "ERP / Backoffice Omniteca", "delta": 3.8}, {"id": "oms_erp", "nome": "Sistema OMS / ERP (Pedidos e Devoluções)", "delta": 2.0}, {"id": "erp_faturamento", "nome": "ERP / Sistema de Faturamento", "delta": 0.3}, {"id": "transportadora", "nome": "API Transportadora / Logística", "delta": 1.3}], "pricing_tiers": [[4999, 3.89], [9999, 3.68], [24999, 3.31], [49999, 2.61], [1000000000, 2.42]]}</script>
+<script>
+const D = JSON.parse(document.getElementById('data').textContent);
+const TAGS = D.tags, INTEG = D.integracoes, TOTAL = D.total;
+const TETO_DIA1 = D.tetos.dia1, TETO_ALVO = D.tetos.alvo, FMIN = D.faixaMin;
+let op = { ttr:4, trt:24, csat:75, vol:6178 };
+let roiPeriod = 'mes';
+
+const ISTATE = {};            // 0=a_validar, 1=em construção, 2=no ar
+INTEG.forEach(it => ISTATE[it.id] = 0);
+
+function liveSet() {
+  const s = new Set();
+  INTEG.forEach(it => { if (ISTATE[it.id] === 2) s.add(it.id); });
+  return s;
+}
+// cumulativo: TAG sobe pra ret_alvo só quando TODAS as integrações dela estão no ar
+function ceilingFor(live) {
+  let s = 0;
+  TAGS.forEach(t => {
+    const integ = t.integracoes || [];
+    const classe = t.classe || '';
+    // Vis/Edição without defined integrations = 0pp (need API to work)
+    if (!integ.length && (classe.includes('visualizacao') || classe.includes('edicao'))) return;
+    if (integ.length && integ.every(id => live.has(id))) s += t.tickets * t.ret_alvo;
+    else s += t.tickets * t.ret_dia1;
+  });
+  return TOTAL ? s / TOTAL * 100 : 0;
+}
+function projectedTeto() { return ceilingFor(liveSet()); }
+function countState(v) { return INTEG.filter(it => ISTATE[it.id] === v).length; }
+function rangeStr(c) { return Math.round(c * FMIN) + '–' + Math.round(c) + '%'; }
+function lowOf(c) { return c * FMIN; }
+
+function pulse(el) {
+  if (!el) return;
+  el.style.transition = 'transform 0.18s';
+  el.style.transform = 'scale(1.06)';
+  setTimeout(() => { el.style.transform = 'scale(1)'; }, 200);
+}
+
+function showTab(id, btn) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(el => el.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (btn) btn.classList.add('active');
+}
+
+function setVgView(v, btn) {
+  document.querySelectorAll('.vg-toggle button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('vg-cards').style.display = (v === 'cards') ? '' : 'none';
+  document.getElementById('vg-fluxo').style.display = (v === 'fluxo') ? '' : 'none';
+}
+
+function toggleTheme(i) {
+  const row = document.querySelector('.comp-row[data-tagidx="' + i + '"]');
+  if (row) row.classList.toggle('open');
+}
+
+function setState(name) {
+  if (name === 'dia1') INTEG.forEach(it => ISTATE[it.id] = 0);
+  else if (name === 'construcao') INTEG.forEach(it => ISTATE[it.id] = 1);
+  else if (name === 'alvo') INTEG.forEach(it => ISTATE[it.id] = 2);
+  syncTriStates(); syncStateButtons(); refreshAll();
+}
+function detectPreset() {
+  const v0 = countState(0), v1 = countState(1), v2 = countState(2), n = INTEG.length;
+  if (n === 0 || v0 === n) return 'dia1';
+  if (v1 === n) return 'construcao';
+  if (v2 === n) return 'alvo';
+  return 'custom';
+}
+function syncStateButtons() {
+  const p = detectPreset();
+  ['dia1','construcao','alvo','custom'].forEach(k => {
+    const el = document.getElementById('st-' + k);
+    if (el) el.classList.toggle('active', k === p);
+  });
+}
+function setInteg(id, s) {
+  ISTATE[id] = s; syncTriStates(); syncStateButtons(); refreshAll();
+}
+function cycleInteg(id) { setInteg(id, (ISTATE[id] + 1) % 3); }
+function bulkInteg(s) {
+  INTEG.forEach(it => ISTATE[it.id] = s); syncTriStates(); syncStateButtons(); refreshAll();
+}
+function syncTriStates() {
+  document.querySelectorAll('.tri-state').forEach(wrap => {
+    const id = wrap.dataset.integ;
+    wrap.querySelectorAll('button').forEach(b => {
+      b.className = (parseInt(b.dataset.s) === ISTATE[id]) ? 'on' + ISTATE[id] : '';
+    });
+  });
+}
+
+function setMapView(v, btn) {
+  document.querySelectorAll('.map-viewtoggle button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('map-grafo').style.display = (v === 'grafo') ? '' : 'none';
+  document.getElementById('map-lista').style.display = (v === 'lista') ? '' : 'none';
+}
+
+// hover no grafo: destaca as arestas conectadas ao nó
+function hlNode(g) {
+  const svg = g.closest('.graph-svg');
+  if (!svg) return;
+  svg.classList.add('hl');
+  const theme = g.dataset.theme, integ = g.dataset.integ;
+  svg.querySelectorAll('.gedge').forEach(e => {
+    const on = (theme && e.dataset.theme === theme) || (integ && e.dataset.integ === integ);
+    e.classList.toggle('on', on);
+  });
+}
+function unhl() {
+  document.querySelectorAll('.graph-svg').forEach(svg => {
+    svg.classList.remove('hl');
+    svg.querySelectorAll('.gedge.on').forEach(e => e.classList.remove('on'));
+  });
+}
+
+function refreshAll() {
+  const teto = projectedTeto();
+  const preset = detectPreset();
+  const proj = document.getElementById('hero-proj');
+  if (proj) { proj.textContent = Math.round(teto) + '%'; pulse(proj); }
+  const subMap = { dia1:'Faixa conservadora no lançamento', construcao:'Integrações em construção — agentes ainda não no ar', alvo:'Mapa completo + agentes no ar (alvo)', custom:'Cenário customizado do Mapa' };
+  const projSub = document.getElementById('hero-proj-sub');
+  if (projSub) projSub.textContent = subMap[preset];
+  const gapPill = document.getElementById('hero-gap');
+  if (gapPill) {
+    const rem = TETO_ALVO - teto;
+    gapPill.textContent = rem > 0.5 ? ('potencial até ' + Math.round(TETO_ALVO) + '% (alvo)') : 'no teto alvo ✓';
+  }
+  const mt = document.getElementById('map-teto');
+  if (mt) { mt.textContent = Math.round(teto) + '%'; pulse(mt); }
+  const fill = document.getElementById('map-fill');
+  if (fill) fill.style.width = Math.min(100, teto) + '%';
+  const dmark = document.getElementById('map-dia1mark');
+  if (dmark) dmark.style.left = TETO_DIA1 + '%';
+  const help = document.getElementById('map-help');
+  if (help) {
+    const c = countState(2), b = countState(1);
+    help.innerHTML = '<b>' + c + '</b> integração(ões) no ar · <b>' + b + '</b> em construção. ' +
+      (preset === 'construcao'
+        ? 'Confirmar/construir <b>não</b> move o teto sozinho — o ganho se realiza quando o agente vai ao ar.'
+        : 'Só integração <b>No ar</b> move o teto. Quando todas de um tema ficam no ar, ele sobe da retenção de lançamento pra alvo.');
+  }
+  const live = liveSet();
+  // estado por TAG na composição
+  document.querySelectorAll('[data-tagstate]').forEach(el => {
+    const t = TAGS[parseInt(el.dataset.tagstate)];
+    const integ = t.integracoes || [];
+    let st = 'dia1', lbl = 'no lançamento';
+    if (integ.length) {
+      const allLive = integ.every(id => live.has(id));
+      const anyBuild = integ.some(id => ISTATE[id] >= 1);
+      if (allLive && t.ret_alvo > t.ret_dia1) { st = 'alvo'; lbl = 'no ar (alvo)'; }
+      else if (anyBuild) { st = 'construcao'; lbl = 'em construção'; }
+    }
+    el.className = 'tag-state ' + st; el.textContent = lbl;
+  });
+  // chips de integração na composição
+  document.querySelectorAll('.integ-chip[data-integ]').forEach(ch => {
+    const s = ISTATE[ch.dataset.integ] || 0;
+    ch.className = 'integ-chip' + (s === 2 ? ' live' : (s === 1 ? ' build' : ''));
+  });
+  // grafo: nós de integração (estado) + arestas + temas promovidos
+  document.querySelectorAll('.gin').forEach(g => {
+    g.setAttribute('class', 'gin s' + (ISTATE[g.dataset.integ] || 0));
+  });
+  document.querySelectorAll('.gedge').forEach(e => {
+    e.classList.toggle('live', ISTATE[e.dataset.integ] === 2);
+  });
+  document.querySelectorAll('.gth').forEach(g => {
+    const t = TAGS.find(x => x.nome === g.dataset.theme);
+    if (!t) return;
+    const integ = t.integracoes || [];
+    const promoted = integ.length && integ.every(id => live.has(id)) && t.ret_alvo > t.ret_dia1;
+    g.classList.toggle('promoted', !!promoted);
+  });
+  renderBreakdown();
+}
+
+function fmt(n) { return Math.round(n).toLocaleString('pt-BR'); }
+function fmtBR(n) { return 'R$ ' + Math.round(n).toLocaleString('pt-BR'); }
+
+
+
+
+
+
+function renderBreakdown() {
+  const live = liveSet();
+  const preset = detectPreset();
+  let contTkts = 0, contRes = 0, editTkts = 0, editRes = 0, n3Tkts = 0;
+  TAGS.forEach(t => {
+    const integ = t.integracoes || [];
+    const classe = t.classe || 'conteudo';
+    if (classe === 'escalonado_n3') {
+      n3Tkts += t.tickets;
+    } else if (classe === 'ruido') {
+      // skip ruido
+    } else if (classe === 'edicao' || classe === 'visualizacao') {
+      editTkts += t.tickets;
+      const hasNoInteg = !integ.length;
+      const allLive = !hasNoInteg && integ.every(id => live.has(id));
+      const r = hasNoInteg ? 0 : (allLive ? t.ret_alvo : t.ret_dia1);
+      editRes += t.tickets * r;
+    } else {
+      contTkts += t.tickets;
+      const r = (integ.length && integ.every(id => live.has(id))) ? t.ret_alvo : t.ret_dia1;
+      contRes += t.tickets * r;
+    }
+  });
+  const total = TOTAL || 1;
+  const contPp  = contRes / total * 100;
+  const editPp  = editRes / total * 100;
+  const totalPp = Math.round(contPp + editPp);
+  const contAvg = contTkts > 0 ? Math.round(contRes / contTkts * 100) : 0;
+  const editAvg = editTkts > 0 ? Math.round(editRes / editTkts * 100) : 0;
+  const contShare = Math.round(contTkts / total * 100);
+  const editShare = Math.round(editTkts / total * 100);
+  const n3Share   = Math.round(n3Tkts / total * 100);
+
+  const pctEl = document.getElementById('bd-pct');
+  if (pctEl) pctEl.textContent = totalPp + '%';
+
+  const stateLabels = {
+    dia1: { cont: 'IDS · sem integrações no ar', edit: 'orienta o processo · não executa a ação' },
+    construcao: { cont: 'integrações em construção', edit: 'integrações em construção' },
+    alvo: { cont: 'com acesso completo', edit: 'executa a ação diretamente' },
+    custom: { cont: 'cenário customizado', edit: 'cenário customizado' }
+  };
+  const labels = stateLabels[preset] || stateLabels.custom;
+  const maxPp = Math.max(contPp, editPp, 1);
+  const contTktsFmt = Math.round(contRes);
+  const editTktsFmt = Math.round(editRes);
+
+  const rows = document.getElementById('bd-rows');
+  if (rows) {
+    rows.innerHTML = `
+      <div class="bd-row">
+        <div><div class="bd-row-name">Perguntas e informações</div><div class="bd-row-share">${contShare}% da base · ${contTkts} tickets</div></div>
+        <div class="bd-op">×</div>
+        <div class="bd-ret"><div class="bd-ret-pct" style="color:var(--green)">${contAvg}%</div><div class="bd-ret-label">${labels.cont}</div></div>
+        <div class="bd-op">=</div>
+        <div class="bd-contrib">
+          <div class="bd-mini-bar-wrap"><div class="bd-mini-bar" style="width:${Math.round(contPp/maxPp*100)}%;background:var(--green)"></div></div>
+          <div class="bd-contrib-pp" style="color:var(--green)">${Math.round(contPp)}pp<br><span style="font-size:0.6rem;font-weight:400;color:var(--gray)">~${contTktsFmt} tkts</span></div>
+        </div>
+      </div>
+      <div class="bd-row">
+        <div><div class="bd-row-name">Ações e registros</div><div class="bd-row-share">${editShare}% da base · ${editTkts} tickets</div></div>
+        <div class="bd-op">×</div>
+        <div class="bd-ret"><div class="bd-ret-pct" style="color:#f59e0b">${editAvg}%</div><div class="bd-ret-label">${labels.edit}</div></div>
+        <div class="bd-op">=</div>
+        <div class="bd-contrib">
+          <div class="bd-mini-bar-wrap"><div class="bd-mini-bar" style="width:${Math.round(editPp/maxPp*100)}%;background:#f59e0b"></div></div>
+          <div class="bd-contrib-pp" style="color:#f59e0b">${Math.round(editPp)}pp<br><span style="font-size:0.6rem;font-weight:400;color:var(--gray)">~${editTktsFmt} tkts</span></div>
+        </div>
+      </div>
+      <div class="bd-row">
+        <div><div class="bd-row-name">Casos complexos</div><div class="bd-row-share">${n3Share}% da base · ${n3Tkts} tickets</div></div>
+        <div class="bd-op">×</div>
+        <div class="bd-ret"><div class="bd-ret-pct" style="color:#94a3b8">0%</div><div class="bd-ret-label">sempre humano</div></div>
+        <div class="bd-op">=</div>
+        <div class="bd-contrib">
+          <div class="bd-mini-bar-wrap"><div class="bd-mini-bar" style="width:0%;background:#94a3b8"></div></div>
+          <div class="bd-contrib-pp" style="color:#94a3b8">0pp<br><span style="font-size:0.6rem;font-weight:400;color:var(--gray)">0 tkts</span></div>
+        </div>
+      </div>`;
+  }
+
+  const totalRow = document.getElementById('bd-total-row');
+  if (totalRow) {
+    const totalTkts = Math.round(contRes + editRes);
+    totalRow.querySelector('.bd-total-pct').innerHTML = totalPp + '%<br><span style="font-size:0.6rem;font-weight:400;color:var(--brand);opacity:0.7">~' + totalTkts + ' tkts</span>';
+    totalRow.querySelector('.bd-total-bar-fill').style.width = totalPp + '%';
+  }
+}
+
+syncTriStates();
+refreshAll();
+</script>
+</body>
+</html>
